@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Applications - Job Tracker{% endblock %}
+{% block content %}
+{% macro sort_head(col, label) -%}
+  <th><a class="sort-link" href="{{ sort_url(col) }}">{{ label }}{% if sort == col %} <span class="sort-arrow">{{ "↑" if direction == "asc" else "↓" }}</span>{% endif %}</a></th>
+{%- endmacro %}
+<div class="page-head">
+  <h1>Applications</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_application') }}">+ Add application</a>
+</div>
+
+<form class="filters" method="get" action="{{ url_for('applications') }}">
+  <input type="text" name="q" placeholder="Search company or position" value="{{ q }}">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}" title="From date">
+  <input type="date" name="date_to" value="{{ date_to }}" title="To date">
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn" href="{{ url_for('applications') }}">Reset</a>
+  <a class="btn" href="{{ export_url() }}">Export CSV</a>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        {{ sort_head('company', 'Company') }}
+        {{ sort_head('position', 'Position') }}
+        {{ sort_head('city', 'City') }}
+        {{ sort_head('applied_date', 'Applied') }}
+        <th>Days</th>
+        {{ sort_head('status', 'Status') }}
+        <th>Contact</th>
+        <th>Link</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in applications %}
+      <tr>
+        <td>{{ a.company }}</td>
+        <td>{{ a.position }}</td>
+        <td>{{ a.city or "" }}</td>
+        <td>{{ a.applied_date }}</td>
+        <td>{% if a.days_since is not none %}{{ a.days_since }}{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('update_status', app_id=a.id) }}" class="inline">
+            <select name="status" onchange="this.form.submit()">
+              {% for s in statuses %}
+              <option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+        <td>
+          {% if a.contact_name %}
+            {{ a.contact_name }}{% if a.contact_email %}<br><span class="muted small">{{ a.contact_email }}</span>{% endif %}
+          {% else %}
+            <span class="muted">&mdash;</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if a.link %}
+            <a href="{{ a.link }}" target="_blank" rel="noopener">Open</a>
+          {% else %}
+            <span class="muted">&mdash;</span>
+          {% endif %}
+        </td>
+        <td class="actions">
+          <a href="{{ url_for('edit_application', app_id=a.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_application', app_id=a.id) }}"
+                onsubmit="return confirm('Delete this application?');" class="inline">
+            <button type="submit" class="link-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty">No applications found. Add one or adjust your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a class="btn" href="{{ page_url(page - 1) }}">Prev</a>
+  {% else %}
+    <span class="btn btn-disabled">Prev</span>
+  {% endif %}
+  <span class="muted">Page {{ page }} of {{ total_pages }} &middot; {{ total }} total</span>
+  {% if page < total_pages %}
+    <a class="btn" href="{{ page_url(page + 1) }}">Next</a>
+  {% else %}
+    <span class="btn btn-disabled">Next</span>
+  {% endif %}
+</div>
+{% else %}
+<p class="muted small">{{ total }} result{% if total != 1 %}s{% endif %}.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Application - Job Tracker{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if mode == 'edit' else 'Add' }} application</h1>
+
+<form method="post" class="card form">
+  <div class="grid">
+    <label>Company <span class="req">*</span>
+      <input type="text" name="company" value="{{ application.company or '' }}" required>
+    </label>
+    <label>Position <span class="req">*</span>
+      <input type="text" name="position" value="{{ application.position or '' }}" required>
+    </label>
+    <label>City
+      <input type="text" name="city" value="{{ application.city or '' }}">
+    </label>
+    <label>Applied date <span class="req">*</span>
+      <input type="date" name="applied_date" value="{{ application.applied_date or '' }}" required>
+    </label>
+    <label>Status
+      <select name="status">
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if application.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Link
+      <input type="url" name="link" value="{{ application.link or '' }}" placeholder="https://...">
+    </label>
+    <label>Contact name
+      <input type="text" name="contact_name" value="{{ application.contact_name or '' }}">
+    </label>
+    <label>Contact email
+      <input type="email" name="contact_email" value="{{ application.contact_email or '' }}">
+    </label>
+  </div>
+
+  <label>Notes
+    <textarea name="notes" rows="3">{{ application.notes or '' }}</textarea>
+  </label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if mode == 'edit' else 'Add application' }}</button>
+    <a class="btn" href="{{ url_for('applications') }}">Cancel</a>
+  </div>
+</form>
+
+{% if mode == 'edit' %}
+<section class="card followup-section">
+  <h2>Follow-up history</h2>
+  {% if followups %}
+  <ul class="timeline">
+    {% for f in followups %}
+    <li>
+      <span class="muted small">{{ f.created_at }}</span>
+      <div>{{ f.note or 'Follow-up (no note)' }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No follow-ups recorded yet.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('add_followup', app_id=application.id) }}" class="followup-form">
+    <input type="text" name="note" placeholder="Add a follow-up note (e.g. emailed recruiter)">
+    <button class="btn btn-primary" type="submit">Add follow-up</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
