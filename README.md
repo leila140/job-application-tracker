@@ -68,3 +68,7 @@ static/style.css  Styling
 Use the **Export CSV** button on the Applications page. The export respects the
 active search/filter parameters. Columns: ID, Company, Position, City, Link,
 Applied Date, Status, Contact Name, Contact Email, Notes, Created At, Updated At.
+
+## License
+
+Released under the [MIT License](LICENSE).
